@@ -31,10 +31,10 @@ github.com/mattn/go-isatty v0.0.12/go.mod h1:cbi8OIDigv2wuxKPP5vlRcQ1OAZbq2CE4Ky
 github.com/mattn/go-isatty v0.0.14/go.mod h1:7GGIvUiUoEMVVmxf/4nioHXj79iQHKdU27kJ6hsGG94=
 github.com/mattn/go-isatty v0.0.24 h1:tGZZoVgT/KiqK1c8ocVLeDS8BSWMRd47J3Lbz7vsReI=
 github.com/mattn/go-isatty v0.0.24/go.mod h1:nMCL3Zebbrt45jsMDgnfIwz6ydEQApk5oEI3HqDio6A=
-github.com/oakwood-commons/oauth-helpers v0.3.0 h1:vWUsCA8cnfFEIvSYzbphrPbOoxH0fIYshUEvCdN14Bo=
-github.com/oakwood-commons/oauth-helpers v0.3.0/go.mod h1:7UvBBhe+08uloTVG9U88j5acuwyPRdVRdSMSEouiZ/U=
-github.com/oakwood-commons/scafctl-plugin-sdk v0.19.0 h1:zKqLgFk8EAUTbUrwO+gMQJ2BQRguZpt0EMDA2iYskIU=
-github.com/oakwood-commons/scafctl-plugin-sdk v0.19.0/go.mod h1:ZTcQWd/QncF+kw/abdcQsKw+3X8drJxZBLW0wI6ItOk=
+github.com/oakwood-commons/oauth-helpers v0.4.0 h1:bY7rfKqH8xtbtrjI+YHF5T/oLgswftf1zLyp0czOv0Q=
+github.com/oakwood-commons/oauth-helpers v0.4.0/go.mod h1:7UvBBhe+08uloTVG9U88j5acuwyPRdVRdSMSEouiZ/U=
+github.com/oakwood-commons/scafctl-plugin-sdk v0.20.0 h1:MLdfM95853vWcdeYzKl45arwkEuAtntcaEaGBs+iCDE=
+github.com/oakwood-commons/scafctl-plugin-sdk v0.20.0/go.mod h1:ZTcQWd/QncF+kw/abdcQsKw+3X8drJxZBLW0wI6ItOk=
 github.com/oklog/run v1.2.0 h1:O8x3yXwah4A73hJdlrwo/2X6J62gE5qTMusH0dvz60E=
 github.com/oklog/run v1.2.0/go.mod h1:mgDbKRSwPhJfesJ4PntqFUbKQRZ50NgmZTSPlFA0YFk=
 github.com/pmezard/go-difflib v1.0.0/go.mod h1:iKH77koFhYxTK1pcRnkKkqfTogsbg7gZNVY4sRDYZ/4=
