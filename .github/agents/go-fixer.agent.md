@@ -14,7 +14,7 @@ You are an expert Go code fixer for a **scafctl plugin repository**. You fix cod
 ### Phase 1: Identify Issues
 
 Read the conversation context to find what needs fixing. Sources include:
-- Build/vet/lint errors (run `go build ./...`, `go vet ./...`, `task lint` if not already done)
+- Build/vet/lint errors (run `go build ./...`, `go vet ./...`, `scafctl run action lint` if not already done)
 - Code review findings (from go-reviewer)
 - PR review comments with thread IDs (from pr-reviewer)
 - Test failures
@@ -32,8 +32,8 @@ After all fixes are applied, run in this order:
 
 1. `go build ./...` -- must compile
 2. `go vet ./...` -- no warnings
-3. `task lint` -- no lint issues
-4. `task test` -- all tests pass
+3. `scafctl run action lint` -- no lint issues
+4. `scafctl run action test` -- all tests pass
 
 Fix any errors introduced by the changes before proceeding.
 
@@ -41,7 +41,7 @@ Fix any errors introduced by the changes before proceeding.
 
 Run coverage using the repo task (writes a coverprofile to `cover/cover.out`):
 ~~~bash
-task test:cover
+scafctl run action test-cover
 go tool cover -func=cover/cover.out
 ~~~
 

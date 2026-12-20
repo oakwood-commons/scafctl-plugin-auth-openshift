@@ -12,7 +12,7 @@ Follow these phases **in order** -- do not skip ahead:
 3. **Coverage check**: Assess patch coverage against the **70% target** (see `codecov.yml`):
    - Resolve the repo slug: `gh repo view --json owner,name --jq '.owner.login + "/" + .name'`
    - Look for a Codecov report on the PR: `gh pr view <PR_NUMBER> --json comments --jq '.comments[] | select(.body | contains("Codecov")) | .body'`
-   - If Codecov has not reported yet (common on a fresh repo), fall back to local coverage: run `task test:cover` (writes a coverprofile to `cover/cover.out`), then `go tool cover -func=cover/cover.out` for per-file coverage (`-html` for line-level detail)
+   - If Codecov has not reported yet (common on a fresh repo), fall back to local coverage: run `scafctl run action test-cover` (writes a coverprofile to `cover/cover.out`), then `go tool cover -func=cover/cover.out` for per-file coverage (`-html` for line-level detail)
    - Present a **sorted table** of files with missed lines > 0: file path, missed lines, patch %
    - Flag any files with **0% patch coverage** -- these are the highest priority
    - Note the overall **patch coverage %** and whether it meets the **70% target**; if below, list the files where adding tests has the most impact (most missed lines)
@@ -23,7 +23,7 @@ Include thread IDs in the triage output so fixes can be linked to resolved threa
 
 ## After approval
 
-Once the user approves, **do not edit code yourself**. Delegate every approved fix to the `go-fixer` agent (the "Apply fixes" handoff / `runSubagent`), passing each item's file, the reviewer's concern, and its **thread ID**. After go-fixer reports the changes verified (`go build`, `go vet`, `task lint`, `task test`, and patch coverage >= **70%**), reply to and resolve each thread via the GraphQL mutations.
+Once the user approves, **do not edit code yourself**. Delegate every approved fix to the `go-fixer` agent (the "Apply fixes" handoff / `runSubagent`), passing each item's file, the reviewer's concern, and its **thread ID**. After go-fixer reports the changes verified (`go build`, `go vet`, `scafctl run action lint`, `scafctl run action test`, and patch coverage >= **70%**), reply to and resolve each thread via the GraphQL mutations.
 
 - **Never edit `.go` files directly from this prompt** -- all code changes go through `go-fixer`.
 - If the `go-fixer` agent cannot be invoked, **report the actual tool error and stop** -- do not fall back to editing code yourself.

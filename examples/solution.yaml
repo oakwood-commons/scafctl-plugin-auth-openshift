@@ -12,7 +12,14 @@ apiVersion: scafctl.io/v1
 kind: Solution
 metadata:
   name: openshift-example
+  version: 1.0.0
   description: "Fetch data using the openshift auth handler"
+
+bundle:
+  plugins:
+    - name: openshift
+      kind: auth-handler
+      version: ">=0.1.0"
 spec:
   resolvers:
     data:
@@ -30,6 +37,5 @@ spec:
         description: "Display the response"
         provider: message
         inputs:
-          type: data
           data:
             rslvr: data

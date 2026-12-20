@@ -71,23 +71,29 @@ Use `.github/prompts/auth-handler-review.prompt.md` when reviewing auth-handler 
 
 ## Build & Test Commands
 
+Repository tasks live in root `actions.yaml` and run via `scafctl`:
+
 ~~~bash
-task build         # Build the plugin binary
-task test          # Run tests
-task lint          # Run linter
-task lint:fix      # Run linter with auto-fix
-task release:local # Package and install locally for end-to-end testing
-task ci            # Full CI pipeline (lint + test + build)
+scafctl run action build         # Build the plugin binary
+scafctl run action test          # Run tests with -race
+scafctl run action test-cover    # Run tests with atomic coverage into cover/cover.out
+scafctl run action format-check  # Verify gofmt -s formatting
+scafctl run action lint          # Run linter
+scafctl run action lint-fix      # Run linter with auto-fix
+scafctl run action ci            # Full local CI pipeline (format-check, lint, test, build)
 ~~~
 
 ## Local Testing Workflow
 
-The most reliable way to verify a provider works end-to-end is to install it
-locally and run a sample solution through the host:
+The most reliable way to verify the plugin works end-to-end is to build and
+install it into the local catalog, then validate or run a sample solution
+through the host:
 
 ~~~bash
-task release:local VERSION=0.1.0
-scafctl run solution -f ./examples/solution.yaml
+scafctl run action build
+scafctl build plugin --force --name openshift --kind auth-handler --version 99.0.0 --platform "$(go env GOOS)/$(go env GOARCH)=dist/scafctl-plugin-auth-openshift"
+scafctl validate -f examples/solution.yaml
+scafctl run solution -f examples/solution.yaml
 ~~~
 
 Direct `--plugin-dir` testing may not exercise the same registration path
@@ -95,26 +101,13 @@ as catalog-installed plugins.
 
 ## Release and Catalog Publishing
 
-A tagged release must publish both the provider artifact and refresh the
-catalog index. Publishing the artifact alone does not make the provider
-discoverable.
+`.github/workflows/release.yaml` delegates to the shared
+`oakwood-commons/.github/.github/workflows/plugin-release.yml@v1` workflow on
+`v*` tags. It builds all six platform archives with GoReleaser v2, generates
+archive SBOMs, signs release checksums and OCI artifacts with keyless Cosign,
+publishes the plugin artifact, and refreshes the shared catalog index.
 
-scafctl reads container registry credentials from `~/.docker/config.json`, so
-the release workflow authenticates by writing that file directly:
-
-```bash
-mkdir -p ~/.docker
-AUTH="$(printf '%s' "${GITHUB_ACTOR}:${CATALOG_PUSH_TOKEN}" | base64 -w0)"
-printf '{"auths":{"ghcr.io":{"auth":"%s"}}}' "${AUTH}" > ~/.docker/config.json
-```
-
-- Use `CATALOG_PUSH_TOKEN` (a PAT with `repo`, `read:packages`, `write:packages`),
-  not the repo-scoped `GITHUB_TOKEN`: the index is an org-level package and
-  `GITHUB_TOKEN` cannot write it (403).
-- Do **not** use `scafctl auth login github --flow pat --write-registry-auth`.
-  As of scafctl 0.27.0 that PAT-flow registry bridge fails with
-  `tokenprovider: source not found: github` even though login succeeds. The
-  direct `~/.docker/config.json` write above is the reliable path.
+- Authentication to `ghcr.io` uses the job-scoped `GITHUB_TOKEN` (`packages: write`) -- no static `CATALOG_PUSH_TOKEN` PAT is used.
 
 ## Repository Governance
 
@@ -124,15 +117,16 @@ The repository follows scafctl conventions for branch protection and merges.
   GitHub UI reports "the selected merge method (merge) is not allowed" when a
   merge commit is selected -- that is expected. Use *Squash and merge*. Do not
   suggest enabling merge commits to work around it.
-- **Rulesets**: `main` requires a PR review, passing `lint`/`test` checks,
-  signed commits, and linear history; version tags (`v*`) are protected from
-  deletion and force pushes. Organization admins keep a bypass for force-merges.
+- **Rulesets**: `main` requires a PR review, passing CI checks (`CI / DCO`,
+  `CI / Lint`, `CI / Test`, `CI / Validate`), signed commits, and linear
+  history; version tags (`v*`) are protected from deletion and force pushes.
+  Organization admins keep a bypass for force-merges.
 - **Applying governance**: repos scaffolded locally (rather than via
-  `create_repo=true`) start without these settings. Run `task repo:configure`
-  (which runs `scripts/configure-repo.sh`) to apply them.
-- **Releases are tag-driven**: `task release:tag VERSION=x.y.z` pushes a signed
-  `v*` tag that triggers the release workflow to publish the artifact and
-  refresh the catalog index. Do not publish by pushing to `main`.
+  `create_repo=true`) start without these settings. Run
+  `bash scripts/configure-repo.sh` to apply them.
+- **Releases are tag-driven**: push a signed `v*` tag
+  (`git tag -s vx.y.z -m "vx.y.z" && git push origin vx.y.z`) to trigger the
+  release workflow. Do not publish by pushing to `main`.
 
 See [GETTING_STARTED.md](../GETTING_STARTED.md) for the end-to-end setup and
 release flow.

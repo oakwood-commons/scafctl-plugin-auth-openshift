@@ -47,7 +47,7 @@ gh api -X PATCH "repos/${FULL}" \
 # Protects main: requires PR review, signed commits, linear history, and the
 # CI status checks. Organization admins can bypass (force-merge) when needed.
 if gh api "repos/${FULL}/rulesets" --jq '.[].name' | grep -qx "main branch protection"; then
-  echo "  Branch ruleset already exists, skipping."
+  echo "  Branch ruleset already exists, skipping (verify required checks are: CI / DCO, CI / Lint, CI / Test, CI / Validate)."
 else
   echo "  Creating branch ruleset..."
   gh api -X POST "repos/${FULL}/rulesets" --input - <<'EOF' >/dev/null
@@ -67,8 +67,10 @@ else
       "parameters": {
         "strict_required_status_checks_policy": true,
         "required_status_checks": [
-          { "context": "Test" },
-          { "context": "Lint" }
+          { "context": "CI / DCO" },
+          { "context": "CI / Lint" },
+          { "context": "CI / Test" },
+          { "context": "CI / Validate" }
         ]
       }
     },
@@ -121,5 +123,5 @@ gh api -X PUT "repos/${FULL}/automated-security-fixes" 2>/dev/null || true
 
 echo ""
 echo "Repository configured."
-echo "Reminder: set the CATALOG_PUSH_TOKEN secret (repo or org) before tagging a release:"
-echo "  gh secret set CATALOG_PUSH_TOKEN --repo ${FULL} --body \"\$TOKEN\""
+echo "Note: tagged releases authenticate to ghcr.io with the job-scoped GITHUB_TOKEN"
+echo "(ensure this repository has Actions Write access on the org catalog-index package)."
