@@ -1,0 +1,42 @@
+# Example scafctl config.d fragment for configuring multiple OpenShift clusters
+# via the openshift auth handler (NOT a solution).
+#
+# Place this in your scafctl config file, or as a drop-in fragment such as:
+#   ~/.config/scafctl/config.d/50-openshift-clusters.yaml
+#
+# Cluster resolution precedence:
+#   1. Explicit --hostname / --server (matched against clusters aliases first,
+#      then normalized as a direct URL/host)
+#   2. auth.handlers.openshift.apiServerUrl
+#   3. OPENSHIFT_API_SERVER, then KUBERNETES_API_SERVER environment variables
+#   4. The profile's most recently logged-in (active) cluster on status/token
+#
+# Example usage:
+#   scafctl auth login openshift --hostname dev
+#   scafctl auth login openshift --hostname prod
+#   scafctl auth token openshift --server prod --scope user
+#   scafctl auth token openshift --server prod --scope "<namespace>/<serviceaccount>"
+#   scafctl auth status openshift
+
+auth:
+  handlers:
+    openshift:
+      # Optional default cluster when --hostname / --server is omitted.
+      # Leave commented out for multi-cluster setups so env vars and the
+      # active logged-in cluster fallback continue to work.
+      # apiServerUrl: https://api.dev.example.com:6443
+      # Handler-level defaults applied to all clusters unless overridden below.
+      oauthClientId: openshift-cli-client
+      callbackHost: 127.0.0.1
+      loginTimeout: 5m
+      insecureSkipTlsVerify: false
+      # Named cluster aliases selectable via --hostname / --server.
+      clusters:
+        dev:
+          url: https://api.dev.example.com:6443
+        staging:
+          url: https://api.staging.example.com:6443
+          # Optional per-cluster OAuth client override.
+          oauthClientId: staging-cli-client
+        prod:
+          url: https://api.prod.example.com:6443
