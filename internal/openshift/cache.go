@@ -19,8 +19,9 @@ import (
 	sdkplugin "github.com/oakwood-commons/scafctl-plugin-sdk/plugin"
 )
 
-// keyPrefix namespaces all openshift handler entries in the host secret store.
-const keyPrefix = "openshift."
+// keyPrefix namespaces all openshift handler entries in the host secret store,
+// matching the host's per-auth-handler secret scope ("scafctl.auth.<handler>.").
+const keyPrefix = "scafctl.auth.openshift."
 
 // token kinds stored in the cache.
 const (
@@ -187,7 +188,7 @@ func cacheResolveClusterUser(ctx context.Context, host *sdkplugin.HostServiceCli
 	}
 
 	userPrefix := prefix + kindUser + "."
-	keys, err := host.ListSecrets(ctx, userPrefix+"*")
+	keys, err := host.ListSecretsByPrefix(ctx, userPrefix)
 	if err != nil {
 		return nil, fmt.Errorf("list cached user tokens: %w", err)
 	}
@@ -278,7 +279,7 @@ func cacheDeleteLegacyUserKeys(ctx context.Context, lgr logr.Logger, host *sdkpl
 	canonicalKey := userTokenKey(prefix, apiServerURL)
 	targetCluster := canonicalClusterKey(apiServerURL)
 	userPrefix := prefix + kindUser + "."
-	keys, err := host.ListSecrets(ctx, userPrefix+"*")
+	keys, err := host.ListSecretsByPrefix(ctx, userPrefix)
 	if err != nil {
 		lgr.V(1).Info("failed to list user token keys for legacy cleanup", "error", err.Error())
 		return
@@ -380,7 +381,7 @@ func findFallbackUserEntry(ctx context.Context, host *sdkplugin.HostServiceClien
 	if host == nil {
 		return nil
 	}
-	keys, err := host.ListSecrets(ctx, prefix+"*")
+	keys, err := host.ListSecretsByPrefix(ctx, prefix)
 	if err != nil {
 		return nil
 	}
@@ -433,7 +434,7 @@ func cacheClearClusterSATokensMatching(ctx context.Context, lgr logr.Logger, hos
 	}
 	targetCluster := canonicalClusterKey(apiServer)
 	saPrefix := prefix + kindServiceAccount + "."
-	keys, err := host.ListSecrets(ctx, saPrefix+"*")
+	keys, err := host.ListSecretsByPrefix(ctx, saPrefix)
 	if err != nil {
 		lgr.V(1).Info("failed to list cached service-account tokens", "error", err.Error())
 		return fmt.Errorf("list cached service-account tokens: %w", err)
@@ -511,7 +512,7 @@ func cacheClearAll(ctx context.Context, lgr logr.Logger, host *sdkplugin.HostSer
 	if host == nil {
 		return fmt.Errorf("host secret store unavailable")
 	}
-	keys, err := host.ListSecrets(ctx, prefix+"*")
+	keys, err := host.ListSecretsByPrefix(ctx, prefix)
 	if err != nil {
 		lgr.V(1).Info("failed to list cached tokens", "error", err.Error())
 		return fmt.Errorf("list cached tokens: %w", err)
@@ -635,7 +636,7 @@ func cacheClearCluster(ctx context.Context, lgr logr.Logger, host *sdkplugin.Hos
 	saPrefix := prefix + kindServiceAccount + "."
 	userPrefix := prefix + kindUser + "."
 
-	keys, err := host.ListSecrets(ctx, prefix+"*")
+	keys, err := host.ListSecretsByPrefix(ctx, prefix)
 	if err != nil {
 		lgr.V(1).Info("failed to list cached tokens", "error", err.Error())
 		return fmt.Errorf("list cached tokens: %w", err)
@@ -747,7 +748,7 @@ func cacheList(ctx context.Context, host *sdkplugin.HostServiceClient, prefix st
 	if host == nil {
 		return nil, nil
 	}
-	keys, err := host.ListSecrets(ctx, prefix+"*")
+	keys, err := host.ListSecretsByPrefix(ctx, prefix)
 	if err != nil {
 		return nil, fmt.Errorf("list cached tokens: %w", err)
 	}
@@ -827,7 +828,7 @@ func cachePurgeExpired(ctx context.Context, host *sdkplugin.HostServiceClient, p
 	if host == nil {
 		return 0, nil
 	}
-	keys, err := host.ListSecrets(ctx, prefix+"*")
+	keys, err := host.ListSecretsByPrefix(ctx, prefix)
 	if err != nil {
 		return 0, fmt.Errorf("list cached tokens: %w", err)
 	}

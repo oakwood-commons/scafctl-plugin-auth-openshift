@@ -275,7 +275,8 @@ func TestHostnameForEntry(t *testing.T) {
 }
 
 func TestProfileKeyPrefix(t *testing.T) {
-	// Stable and deterministic per profile.
+	// Stable and deterministic per profile under the host auth-handler scope.
+	assert.Equal(t, "scafctl.auth.openshift.", keyPrefix)
 	assert.Equal(t, profileKeyPrefix(""), profileKeyPrefix(""))
 	assert.True(t, strings.HasPrefix(profileKeyPrefix("work"), keyPrefix))
 
