@@ -40,8 +40,8 @@ It comes from the RPC contract (`GetAuthHandlers`), not from the binary filename
 ## Installation
 
 ~~~bash
-# Build from source
-task build
+# Build from source using scafctl actions.yaml
+scafctl run action build
 
 # Or download from releases
 gh release download --repo github.com/oakwood-commons/scafctl-plugin-auth-openshift
@@ -203,36 +203,48 @@ resolvers:
 
 ## Development
 
-~~~bash
-# Run tests
-task test
+Tasks are defined in [actions.yaml](actions.yaml) and executed with `scafctl`:
 
-# Run tests with race detector
-task test:race
+~~~bash
+# Run tests (with race detector)
+scafctl run action test
+
+# Run tests with coverage
+scafctl run action test-cover
+
+# Check formatting (gofmt -s)
+scafctl run action format-check
 
 # Run benchmarks
-task bench
+scafctl run action bench
 
 # Run linter
-task lint
+scafctl run action lint
 
-# Build
-task build
+# Build plugin binary
+scafctl run action build
 
-# Full CI pipeline (lint + test + build)
-task ci
+# Full local CI pipeline (format-check, lint, test, build)
+scafctl run action ci
+~~~
+
+Validate solution definitions after editing `actions.yaml` or `examples/solution.yaml`:
+
+~~~bash
+scafctl validate -f actions.yaml
+scafctl validate -f examples/solution.yaml
 ~~~
 
 ## Release
 
 ### Publishing to a catalog
 
-A tagged release should publish both the plugin artifact and refresh the
-catalog index:
+A tagged release publishes both the multi-platform plugin OCI artifact and
+refreshes the shared catalog index:
 
 ~~~bash
 # Publish the plugin artifact
-scafctl catalog push openshift --version v1.0.0
+scafctl catalog push auth-handler openshift@1.0.0 --catalog oci://ghcr.io/<REGISTRY_OWNER>
 
 # Refresh the catalog index so the plugin is discoverable
 scafctl catalog index push --catalog oci://ghcr.io/<REGISTRY_OWNER>
@@ -243,38 +255,18 @@ plugin appear in catalog listings.
 
 ### CI release workflow
 
-scafctl reads container registry credentials from `~/.docker/config.json`. The
-release workflow writes that file directly using the publishing token:
+`.github/workflows/release.yaml` delegates to the shared
+`oakwood-commons/.github/.github/workflows/plugin-release.yml@v1` workflow on
+`v*` tags. It verifies tests, builds six platform archives with GoReleaser v2,
+generates archive SBOMs, signs release checksums and OCI artifacts with keyless
+Cosign, pushes the catalog artifact, and refreshes the shared catalog index.
 
-~~~bash
-mkdir -p ~/.docker
-AUTH="$(printf '%s' "${GITHUB_ACTOR}:${CATALOG_PUSH_TOKEN}" | base64 -w0)"
-printf '{"auths":{"ghcr.io":{"auth":"%s"}}}' "${AUTH}" > ~/.docker/config.json
-~~~
+### Required permissions
 
-> **Avoid** `scafctl auth login github --flow pat --write-registry-auth`. As of
-> scafctl 0.27.0 that PAT-flow registry bridge fails with
-> `tokenprovider: source not found: github` even though login reports success.
-> Writing `~/.docker/config.json` directly (as above) is the reliable path.
-
-### Required secrets
-
-| Secret | Scopes | Purpose |
-|--------|--------|---------|
-| `GITHUB_TOKEN` | Default | Build, test, create release |
-| `CATALOG_PUSH_TOKEN` | `repo`, `read:packages`, `write:packages` | Publish artifact and refresh catalog index |
-
-Create the publishing secret at the org or repo level:
-
-~~~bash
-gh secret set CATALOG_PUSH_TOKEN --org <ORG> --repos scafctl-plugin-auth-openshift --body "$TOKEN"
-~~~
-
-### Token strategy
-
-For official providers, use a machine account or GitHub App for the publishing
-token rather than a personal account. This avoids tying release capability to
-an individual developer.
+No static publishing PAT is required. The release workflow uses the job-scoped
+`GITHUB_TOKEN` with `contents: write`, `packages: write`, and `id-token: write`
+(relying on the repository's Actions write grant on the shared catalog-index
+package).
 
 ## Contributing
 
