@@ -5,7 +5,7 @@ go 1.27.5
 require (
 	github.com/go-logr/logr v1.4.4
 	github.com/oakwood-commons/oauth-helpers v0.4.0
-	github.com/oakwood-commons/scafctl-plugin-sdk v0.20.0
+	github.com/oakwood-commons/scafctl-plugin-sdk v0.20.1
 	github.com/stretchr/testify v1.12.1
 	google.golang.org/grpc v1.86.0
 )
@@ -14,7 +14,7 @@ require (
 	github.com/Masterminds/semver/v3 v3.5.0 // indirect
 	github.com/fatih/color v1.19.0 // indirect
 	github.com/golang/protobuf v1.5.4 // indirect
-	github.com/google/jsonschema-go v0.4.3 // indirect
+	github.com/google/jsonschema-go v0.4.4 // indirect
 	github.com/hashicorp/go-hclog v1.6.3 // indirect
 	github.com/hashicorp/go-plugin v1.8.0 // indirect
 	github.com/hashicorp/yamux v0.1.2 // indirect
